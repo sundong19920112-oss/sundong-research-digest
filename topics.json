@@ -1,0 +1,7 @@
+{
+  "topics": [
+    {"name": "Liver fibrosis", "query": "liver fibrosis"},
+    {"name": "Steatohepatitis", "query": "steatohepatitis"},
+    {"name": "Hepatocellular carcinoma", "query": "hepatocellular carcinoma transcriptome"}
+  ]
+}

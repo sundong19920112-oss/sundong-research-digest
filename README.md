@@ -1,50 +1,47 @@
-# sandbox
+# sundong-research-digest
 
-[![CI](https://github.com/sundong19920112-oss/sandbox/actions/workflows/ci.yml/badge.svg)](https://github.com/sundong19920112-oss/sandbox/actions/workflows/ci.yml)
+A small scheduled digest tool: watch arXiv for new papers on liver
+disease topics, rank and summarize them with the Grok API, and publish
+the result as a Markdown digest.
 
-A small playground for trying the Grok API with plain Python — no frameworks,
-no dependencies beyond the standard library.
+Pure Python standard library, no dependencies. It does one thing and
+is meant to grow: more sources (bioRxiv, PubMed), better ranking, and
+per-topic filters are on the roadmap.
 
-## What it does
+## Why this exists
 
-`grok_sandbox.py` is a tiny CLI with two commands:
+Keeping up with new MASLD/MASH literature means re-running the same
+searches every day. This tool automates the boring part — fetching,
+filtering by date, and drafting a first-pass summary — so a human only
+has to read the digest and decide what matters.
 
-- `chat` — send one prompt to Grok and print the reply.
-- `models` — list the models available to your API key.
+## How it works
 
-## Setup
+1. `topics.json` lists the topics to watch (each with an arXiv query).
+2. `digest.py` queries the arXiv API for recent papers in each topic,
+   retrying transient failures with backoff.
+3. If `XAI_API_KEY` is set, it asks the Grok API to rank the papers
+   by relevance and write a short summary of each.
+4. It writes one Markdown file per run into `digests/`.
 
-```bash
-export XAI_API_KEY=<redacted>
-```
-
-The model is picked up from `GROK_MODEL` (default: `grok-4-fast`).
+Without an API key it still works: titles, authors and links, just
+without the AI summaries.
 
 ## Usage
 
 ```bash
-# Ask Grok something (needs an API key)
-python3 grok_sandbox.py chat "Explain MASLD in one sentence."
-
-# List models
-python3 grok_sandbox.py models
-
-# Dry run: show the request that would be sent, without calling the API
-python3 grok_sandbox.py chat "Hello" --dry-run
+python3 digest.py --topics topics.json --days 7 --max-results 10
+python3 digest.py --dry-run
 ```
 
-## Why this exists
+Set `XAI_API_KEY` to enable Grok summaries; `GROK_MODEL` picks the
+model (default: `grok-4-fast`).
 
-A scratch repo for experimenting with Grok calls before wiring them into a
-real tool. Nothing here is production code — it is meant to be read, run,
-and thrown away.
+## Automation
 
-## Continuous integration
-
-A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push and
-pull request, plus a weekly smoke test: it compile-checks the script and runs
-a dry-run chat (no API call, no real key needed).
+A GitHub Actions workflow (`.github/workflows/digest.yml`) runs the
+digest daily and commits the result to `digests/`.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT
